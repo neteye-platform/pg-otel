@@ -53,5 +53,8 @@ COPY docker/initdb.d/ /docker-entrypoint-initdb.d/
 # The postgres user of the base image. Numeric, so that Kubernetes'
 # runAsNonRoot can verify it.
 USER 999:999
+# TCP, not the socket: the temporary server of the init scripts listens only on the socket.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
+  CMD ["pg_isready", "-h", "127.0.0.1", "-q"]
 ENTRYPOINT ["pg-otel-entrypoint.sh"]
 CMD ["postgres"]
